@@ -270,3 +270,4 @@ export function shutdown(){
 }
 process.once("SIGINT",shutdown)
 process.once("SIGTERM",shutdown)
+export default app;
