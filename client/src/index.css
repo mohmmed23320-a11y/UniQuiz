@@ -1,0 +1,11 @@
+@import "tailwindcss" source(none);
+@source "./components/Navbar.jsx";
+@source "./App.jsx";
+@source "./pages/*Page.jsx";
+@source "./components/BulkImport.jsx";
+@source "./components/Results.jsx";
+
+body {
+  background-color: #000000;
+  color: #ffffff;
+}
