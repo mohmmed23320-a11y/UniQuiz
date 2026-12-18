@@ -39,8 +39,9 @@ export default function BulkImport({draft,update}) {
   try{
    if(file&&!/\.xlsx$/i.test(file.name)) throw Error("اختر ملف xlsx");
    if(file&&file.size>5*1024*1024)throw Error("حجم الملف أكبر من 5 ميجابايت");
-   const {default:Excel}=await import("exceljs");
-   const book=new Excel.Workbook();
+const ExcelModule = await import("exceljs");
+const Excel = ExcelModule.default ?? ExcelModule;
+const book = new Excel.Workbook();
    if(!file){
     const sh=book.addWorksheet("الأسئلة",{views:[{state:"frozen",ySplit:1,rightToLeft:true}]});
     sh.addRow(headers);
@@ -53,7 +54,15 @@ export default function BulkImport({draft,update}) {
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()]));a.download="UniQuiz-Questions.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     return
    }
-   await book.xlsx.load(await file.arrayBuffer());
+   const arrayBuffer = await file.arrayBuffer();
+
+const buffer = new Uint8Array(arrayBuffer);
+
+await book.xlsx.load(buffer);
+
+if (!book.worksheets?.length) {
+  throw new Error("ملف Excel لا يحتوي على أوراق عمل صالحة");
+}
    const sheet=book.worksheets[0],rows=[];
    if(!sheet||sheet.rowCount>501)throw Error("راجع عدد الصفوف في أول ورقة");
    sheet.eachRow((row,n)=>{
